@@ -17,8 +17,9 @@ export type SiteConfig = {
   /** Main website, for links that leave the landing page (privacy policy, full site). */
   mainSiteUrl: string;
   /**
-   * The landing page is a Meta ads destination on its own subdomain: it stays out of
-   * Google so it never competes with the main site. Every page is noindex.
+   * true: the landing page (/) is indexed and listed in sitemap.xml (client request,
+   * 17 Dec 2026). false: every page is noindex. /terms, /thanks and /styleguide are
+   * always noindex either way.
    */
   indexable: boolean;
   lang: string;
@@ -27,7 +28,7 @@ export type SiteConfig = {
   socials: NavItem[];
   nav: NavItem[];
   cta: NavItem;
-  /** Static routes for sitemap.xml. Empty while the site is noindex. */
+  /** Static routes for sitemap.xml (indexable pages only). */
   routes: string[];
 };
 
@@ -39,7 +40,7 @@ export const site: SiteConfig = {
   // `||`, not `??`: a blank NEXT_PUBLIC_SITE_URL= line loads as "" and would break new URL().
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://newpatients.amazingsmilesbydesign.com",
   mainSiteUrl: "https://www.amazingsmilesbydesign.com",
-  indexable: false,
+  indexable: true,
   lang: "en",
   locale: "en_US",
   contact: {
@@ -50,7 +51,7 @@ export const site: SiteConfig = {
   socials: [],
   nav: [],
   cta: { label: "Request my $99 visit", href: "#book" },
-  routes: [],
+  routes: ["/"],
 };
 
 /** Phone, text and map links. tel/sms use E.164 so they work in every in-app browser. */

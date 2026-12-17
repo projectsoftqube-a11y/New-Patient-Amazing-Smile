@@ -10,8 +10,8 @@ import "./globals.css";
 
 /**
  * Ad landing page: Lenis smooth scroll (lazy-loaded, see SmoothScroll), no Motion provider and no JSON-LD (the main
- * site owns the practice's structured data). Every page is noindex while site.indexable is
- * false, so this subdomain never competes with www.amazingsmilesbydesign.com in Google.
+ * site owns the practice's structured data). Indexing follows site.indexable; pages that set
+ * noindex themselves (/terms, /thanks, /styleguide, 404) stay out of Google regardless.
  */
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -28,7 +28,9 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
-  robots: site.indexable ? undefined : { index: false, follow: false },
+  robots: site.indexable
+    ? { index: true, follow: true, "max-image-preview": "large" }
+    : { index: false, follow: false },
   formatDetection: { telephone: false },
 };
 
