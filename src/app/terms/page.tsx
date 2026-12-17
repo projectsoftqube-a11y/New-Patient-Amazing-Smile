@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import { booking } from "@/config/landing";
 import { OFFER } from "@/config/offer";
 import { practice } from "@/config/site";
+import { pageMetadata } from "@/lib/metadata";
 
 /**
  * Terms & Conditions for the request form's consent tick box (client request, 11 Dec 2026).
@@ -10,12 +10,12 @@ import { practice } from "@/config/site";
  * payment). It is not legal advice: the practice should review it before launch and replace
  * it with its own terms if it has them.
  */
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Terms & Conditions",
   description: `Terms of the ${OFFER.name} offer and the request form at Amazing Smiles By Design.`,
-  alternates: { canonical: "/terms" },
-  robots: { index: false, follow: false },
-};
+  path: "/terms",
+  noindex: true,
+});
 
 export default function TermsPage() {
   return (

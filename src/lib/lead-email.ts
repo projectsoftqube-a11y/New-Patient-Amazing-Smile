@@ -5,6 +5,8 @@
  * inboxes look the same; the badge says it came from the ad landing page.
  */
 
+import { site } from "@/config/site";
+
 type Field = [label: string, value: string];
 
 const esc = (value: string) =>
@@ -131,7 +133,7 @@ export function buildLeadEmail({
           </tr>
           <tr>
             <td style="padding:16px 8px 0;font-family:${FONT};font-size:13px;line-height:18px;color:#8a94a6;text-align:center;">
-              Sent by the request form on smile.amazingsmilesbydesign.com.
+              Sent by the request form on ${esc(new URL(site.url).host)}.
             </td>
           </tr>
         </table>

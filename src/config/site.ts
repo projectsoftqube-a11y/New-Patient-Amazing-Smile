@@ -36,7 +36,8 @@ export const site: SiteConfig = {
   title: "$99 New Patient Visit in Bensalem, PA",
   description:
     "New patients without insurance: exam, X-rays and cleaning for $99 with Dr. Keyur Dudhat in Bensalem, PA. Rated 4.8 on Google. Call or text (215) 639-5331.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://smile.amazingsmilesbydesign.com",
+  // `||`, not `??`: a blank NEXT_PUBLIC_SITE_URL= line loads as "" and would break new URL().
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://newpatients.amazingsmilesbydesign.com",
   mainSiteUrl: "https://www.amazingsmilesbydesign.com",
   indexable: false,
   lang: "en",

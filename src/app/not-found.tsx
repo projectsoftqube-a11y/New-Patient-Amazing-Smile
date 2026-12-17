@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  robots: { index: false },
+  // Don't inherit the layout's canonical "/": a 404 must not claim to be the home page.
+  alternates: { canonical: null },
+  robots: { index: false, follow: false },
 };
 
 export default function NotFound() {

@@ -1,20 +1,20 @@
-import type { Metadata } from "next";
 import { CheckCircle2, MessageSquare, Phone } from "lucide-react";
 import { LeadEvent } from "@/components/landing/lead-event";
 import { steps, thanks } from "@/config/landing";
 import { practice } from "@/config/site";
+import { pageMetadata } from "@/lib/metadata";
 
 /**
  * Thank-you page. Generic URL ("/thanks", no treatment words) for Meta's health-data rules.
  * Says what happens next and offers call/text for people who'd rather not wait.
  */
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Thank you",
   description:
     "Your request was sent. Our scheduling coordinator will call you to set up your visit.",
-  alternates: { canonical: "/thanks" },
-  robots: { index: false, follow: false },
-};
+  path: "/thanks",
+  noindex: true,
+});
 
 export default function ThanksPage() {
   // Steps 2–4 of the first-visit steps: what happens from here
