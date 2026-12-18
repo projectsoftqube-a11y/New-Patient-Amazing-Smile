@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import nodemailer from "nodemailer";
 import { OFFER } from "@/config/offer";
 import { practice, site } from "@/config/site";
-import { describeAdSource } from "./ad-source";
+import { describeAdSource, describeClickId } from "./ad-source";
 import { buildLeadEmail } from "./lead-email";
 import { validateLead, type LeadState } from "./lead-validation";
 
@@ -59,8 +59,14 @@ export async function submitLead(_prev: LeadState, data: FormData): Promise<Lead
     return { status: "error", message: `Online requests aren’t available right now. ${fallback}` };
   }
 
+  // The raw Google Ads click ID is kept so the agency can upload offline conversions
+  const clickId = describeClickId(data);
   const { subject, text, html } = buildLeadEmail({
-    fields: [...fields, ["Came from", describeAdSource(data)]],
+    fields: [
+      ...fields,
+      ["Came from", describeAdSource(data)],
+      ...(clickId ? [["Google Ads click ID", clickId] as [string, string]] : []),
+    ],
     offerName: OFFER.name,
     // The short form doesn't ask about insurance: those visitors came for the $99 offer
     wantsOffer: insurance === "none" || insurance === undefined,

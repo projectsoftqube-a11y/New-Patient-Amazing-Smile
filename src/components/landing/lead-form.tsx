@@ -4,10 +4,8 @@ import {
   useActionState,
   useEffect,
   useId,
-  useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type FocusEvent,
   type FormEvent,
 } from "react";
@@ -28,15 +26,14 @@ import {
   type FieldName,
   type LeadState,
 } from "@/lib/lead-validation";
-import { AD_PARAMS, adSourceSnapshot, rememberAdSource, type AdSource } from "@/lib/ad-source";
-import { LEAD_FLAG } from "@/lib/track";
+import { LEAD_FLAG, trackLeadSubmitted, type FormPlace } from "@/lib/track";
 import { cn } from "@/lib/utils";
+import { AttributionFields, useFormStart } from "./attribution-fields";
 
 const inputClass =
   "block min-h-[var(--field-h)] w-full rounded-[0.875rem] border border-line bg-canvas px-4 text-[1.0625rem] text-ink shadow-[inset_0_1px_2px_rgb(14_24_56/0.04)] transition-colors placeholder:text-muted hover:border-gray-200 focus:border-ring focus:outline-2 focus:outline-offset-0 focus:outline-ring aria-[invalid=true]:border-danger";
 
 const initial: LeadState = { status: "idle" };
-const noSubscribe = () => () => {};
 
 /**
  * New-patient request form. Phone-first: placeholder-only fields (labels kept for screen readers; client request, 11 Dec), the right keyboard and
@@ -48,14 +45,19 @@ const noSubscribe = () => () => {};
  *   (client request, 11 Dec), so the line under the button says who the $99 is for. The
  *   server accepts a request without insurance or best time.
  * Field ids come from useId, so both forms can live on the same page.
+ * Tracking: form_start on the first interaction and generate_lead once the server confirms
+ * the request was sent, both tagged with `place`. No form values ever go to the dataLayer.
  */
 export function LeadForm({
   variant = "full",
   noteId,
+  place,
 }: {
   variant?: "full" | "compact";
   /** id of the privacy note under the form (aria-describedby) */
   noteId: string;
+  /** Which form this is, for form_start / generate_lead: the hero form or the pop-up */
+  place: FormPlace;
 }) {
   const compact = variant === "compact";
   const uid = useId();
@@ -67,23 +69,27 @@ export function LeadForm({
   const [consent, setConsent] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  // Which ad brought this visitor (UTM tags on the ad link). Goes only to the practice inbox.
-  const adSnapshot = useSyncExternalStore(noSubscribe, adSourceSnapshot, () => "{}");
-  const adSource = useMemo(() => JSON.parse(adSnapshot) as AdSource, [adSnapshot]);
-  useEffect(rememberAdSource, []);
+  // form_start: once, on the first interaction with any field
+  const onFirstInteraction = useFormStart(place);
+  // generate_lead: once, and only after the server action has returned "sent"
+  const leadTracked = useRef(false);
 
   const serverErrors = state.status === "invalid" ? state.errors : {};
   const errors: FieldErrors = { ...serverErrors, ...touched };
 
   useEffect(() => {
     if (state.status !== "sent") return;
+    if (!leadTracked.current) {
+      leadTracked.current = true;
+      trackLeadSubmitted(place);
+    }
     try {
       sessionStorage.setItem(LEAD_FLAG, "1");
     } catch {
       // Storage blocked: the thank-you page still shows, it just can't count the lead
     }
     router.push("/thanks");
-  }, [state, router]);
+  }, [state, router, place]);
 
   // After a failed submit, move focus to the first field with a problem
   useEffect(() => {
@@ -141,6 +147,8 @@ export function LeadForm({
       ref={formRef}
       action={action}
       onSubmit={onSubmit}
+      onFocusCapture={onFirstInteraction}
+      onInputCapture={onFirstInteraction}
       noValidate
       className={cn("grid", compact ? "gap-4 [--field-h:3.25rem]" : "gap-5 [--field-h:3.5rem]")}
       aria-describedby={noteId}
@@ -281,9 +289,8 @@ export function LeadForm({
         <input id={id("company")} name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      {AD_PARAMS.map((key) => (
-        <input key={key} type="hidden" name={key} value={adSource[key] ?? ""} />
-      ))}
+      {/* Ad click: 5 UTM fields + gclid / gbraid / wbraid. Only to the practice inbox. */}
+      <AttributionFields />
 
       {/* Privacy policy + terms consent: required, never pre-ticked */}
       <div>

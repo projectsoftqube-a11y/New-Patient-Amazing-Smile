@@ -69,7 +69,7 @@ export function RequestModal() {
           {OFFER.includesShort}. We’ll call you to pick a time.
         </p>
 
-        <LeadForm variant="compact" noteId="request-note" />
+        <LeadForm variant="compact" noteId="request-note" place="popup" />
 
         <p
           id="request-note"

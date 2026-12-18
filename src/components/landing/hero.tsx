@@ -162,7 +162,7 @@ export function Hero() {
             <h2 id="book-title" className="sr-only">
               {booking.title}
             </h2>
-            <LeadForm variant="compact" noteId="form-note" />
+            <LeadForm variant="compact" noteId="form-note" place="hero" />
             <p
               id="form-note"
               className="mt-4 flex gap-2 type-small [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0"

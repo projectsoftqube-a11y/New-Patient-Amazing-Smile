@@ -71,7 +71,7 @@ export function buildLeadEmail({
       const muted = value === "Not given";
       return `<tr>
               <td valign="top" width="38%" style="${border}padding:12px 12px 12px 0;font-family:${FONT};font-size:13px;line-height:20px;color:#4f5a6e;">${esc(label)}</td>
-              <td valign="top" style="${border}padding:12px 0;font-family:${FONT};font-size:15px;line-height:22px;color:${muted ? "#8a94a6" : "#1f2a44"};">${shown}</td>
+              <td valign="top" style="${border}padding:12px 0;word-break:break-word;overflow-wrap:anywhere;font-family:${FONT};font-size:15px;line-height:22px;color:${muted ? "#8a94a6" : "#1f2a44"};">${shown}</td>
             </tr>`;
     })
     .join("");
